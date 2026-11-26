@@ -19,7 +19,7 @@ class SimulationState extends ChangeNotifier {
   bool _playing = true;
   bool _showGraph = false;
   double _viewWidthM = 2.0;
-  WaveSkin _skin = WaveSkin.ocean;
+  WaveSkin _skin = WaveSkin.studio;
 
   double get frequency => _frequency;
   double get amplitude => _amplitude;

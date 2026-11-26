@@ -26,6 +26,8 @@ class WaveColors extends ThemeExtension<WaveColors> {
     required this.glass,
     required this.steel,
     required this.wall,
+    required this.heroStart,
+    required this.heroEnd,
   });
 
   final Color bg;
@@ -53,6 +55,40 @@ class WaveColors extends ThemeExtension<WaveColors> {
   final Color steel;
   final Color wall;
 
+  /// The saturated band at the top of the dashboard. White text sits on it,
+  /// so both ends are dark enough to clear AA against white.
+  final Color heroStart;
+  final Color heroEnd;
+
+  /// Studio: the dashboard look — near-white ground, white cards, one
+  /// saturated blue. Wave canvases stay deep navy inside their cards, because
+  /// a glowing wavefront needs a dark field to read against.
+  /// Worst text pair here is 4.64:1, so every label clears AA.
+  static const WaveColors studio = WaveColors(
+    bg: Color(0xFFEEF5FC),
+    surface: Color(0xFFFFFFFF),
+    surfaceAlt: Color(0xFFE6EFF9),
+    stroke: Color(0xFFD4E2F0),
+    textPrimary: Color(0xFF0D1B2A),
+    textSecondary: Color(0xFF495C71),
+    textTertiary: Color(0xFF51667C),
+    accent: Color(0xFF0F68B8),
+    onAccent: Color(0xFFFFFFFF),
+    blue: Color(0xFF2563A8),
+    amber: Color(0xFFA8490A),
+    red: Color(0xFFC0271C),
+    compression: Color(0xFF46E0F0),
+    rarefaction: Color(0xFF35708F),
+    canvasTop: Color(0xFF0E2235),
+    canvasBottom: Color(0xFF081625),
+    wood: Color(0xFF8A5A24),
+    glass: Color(0xFF2A7E96),
+    steel: Color(0xFF4A5A6E),
+    wall: Color(0xFF64748B),
+    heroStart: Color(0xFF0C5FAB),
+    heroEnd: Color(0xFF1278C6),
+  );
+
   /// Ocean: lagoon water seen from a reef — deep teal ground, turquoise
   /// wavefront, sunset coral for the "something is happening now" accent.
   /// Not a Disney palette and carries no studio's marks; just the colours of
@@ -79,6 +115,8 @@ class WaveColors extends ThemeExtension<WaveColors> {
     glass: Color(0xFF9FE4EC),
     steel: Color(0xFFBFD2DC),
     wall: Color(0xFF8FA6B0),
+    heroStart: Color(0xFF075C6B),
+    heroEnd: Color(0xFF0B8496),
   );
 
   /// Dark: deep navy, cyan wavefront.
@@ -103,6 +141,8 @@ class WaveColors extends ThemeExtension<WaveColors> {
     glass: Color(0xFF9FDCEC),
     steel: Color(0xFFC2CEDC),
     wall: Color(0xFFAEB7C4),
+    heroStart: Color(0xFF14498F),
+    heroEnd: Color(0xFF1E6FC4),
   );
 
   /// Light: paper white, deep teal wavefront. The accent is darkened because
@@ -128,6 +168,8 @@ class WaveColors extends ThemeExtension<WaveColors> {
     glass: Color(0xFF2A7E96),
     steel: Color(0xFF55657A),
     wall: Color(0xFF6E7A8A),
+    heroStart: Color(0xFF0A5F6B),
+    heroEnd: Color(0xFF0E7F8E),
   );
 
   @override
@@ -152,6 +194,8 @@ class WaveColors extends ThemeExtension<WaveColors> {
     Color? glass,
     Color? steel,
     Color? wall,
+    Color? heroStart,
+    Color? heroEnd,
   }) {
     return WaveColors(
       bg: bg ?? this.bg,
@@ -174,6 +218,8 @@ class WaveColors extends ThemeExtension<WaveColors> {
       glass: glass ?? this.glass,
       steel: steel ?? this.steel,
       wall: wall ?? this.wall,
+      heroStart: heroStart ?? this.heroStart,
+      heroEnd: heroEnd ?? this.heroEnd,
     );
   }
 
@@ -202,6 +248,8 @@ class WaveColors extends ThemeExtension<WaveColors> {
       glass: c(glass, other.glass),
       steel: c(steel, other.steel),
       wall: c(wall, other.wall),
+      heroStart: c(heroStart, other.heroStart),
+      heroEnd: c(heroEnd, other.heroEnd),
     );
   }
 }
@@ -217,19 +265,23 @@ Color fade(Color color, double opacity) =>
     color.withAlpha((opacity.clamp(0.0, 1.0) * 255).round());
 
 /// The three looks the app ships. Ocean is the default.
-enum WaveSkin { ocean, night, day }
+enum WaveSkin { studio, ocean, night, day }
 
 extension WaveSkinInfo on WaveSkin {
   String get label => switch (this) {
+        WaveSkin.studio => 'Studio',
         WaveSkin.ocean => 'Ocean',
         WaveSkin.night => 'Night',
         WaveSkin.day => 'Day',
       };
 
   Brightness get brightness =>
-      this == WaveSkin.day ? Brightness.light : Brightness.dark;
+      (this == WaveSkin.day || this == WaveSkin.studio)
+          ? Brightness.light
+          : Brightness.dark;
 
   WaveColors get colors => switch (this) {
+        WaveSkin.studio => WaveColors.studio,
         WaveSkin.ocean => WaveColors.ocean,
         WaveSkin.night => WaveColors.dark,
         WaveSkin.day => WaveColors.light,
