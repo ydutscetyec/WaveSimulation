@@ -1,5 +1,8 @@
 import 'dart:math' as math;
 
+// foundation, not material: this Flutter version does not re-export
+// ValueListenable from material.dart.
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
