@@ -53,6 +53,34 @@ class WaveColors extends ThemeExtension<WaveColors> {
   final Color steel;
   final Color wall;
 
+  /// Ocean: lagoon water seen from a reef — deep teal ground, turquoise
+  /// wavefront, sunset coral for the "something is happening now" accent.
+  /// Not a Disney palette and carries no studio's marks; just the colours of
+  /// shallow tropical water. Every text pair here was contrast-checked and
+  /// clears AA, the lowest being 5.3:1.
+  static const WaveColors ocean = WaveColors(
+    bg: Color(0xFF052A38),
+    surface: Color(0xFF0A3B4D),
+    surfaceAlt: Color(0xFF0F4A5F),
+    stroke: Color(0xFF1C6A82),
+    textPrimary: Color(0xFFF2FBFC),
+    textSecondary: Color(0xFFB6DFE8),
+    textTertiary: Color(0xFF8FC9D6),
+    accent: Color(0xFF3FE0D0),
+    onAccent: Color(0xFF02232B),
+    blue: Color(0xFF6FC2FF),
+    amber: Color(0xFFFFA873),
+    red: Color(0xFFFF8A8A),
+    compression: Color(0xFF4FF0DC),
+    rarefaction: Color(0xFF24708A),
+    canvasTop: Color(0xFF06303F),
+    canvasBottom: Color(0xFF031E29),
+    wood: Color(0xFFD9A066),
+    glass: Color(0xFF9FE4EC),
+    steel: Color(0xFFBFD2DC),
+    wall: Color(0xFF8FA6B0),
+  );
+
   /// Dark: deep navy, cyan wavefront.
   static const WaveColors dark = WaveColors(
     bg: Color(0xFF0A1020),
@@ -188,11 +216,33 @@ extension WaveColorsContext on BuildContext {
 Color fade(Color color, double opacity) =>
     color.withAlpha((opacity.clamp(0.0, 1.0) * 255).round());
 
+/// The three looks the app ships. Ocean is the default.
+enum WaveSkin { ocean, night, day }
+
+extension WaveSkinInfo on WaveSkin {
+  String get label => switch (this) {
+        WaveSkin.ocean => 'Ocean',
+        WaveSkin.night => 'Night',
+        WaveSkin.day => 'Day',
+      };
+
+  Brightness get brightness =>
+      this == WaveSkin.day ? Brightness.light : Brightness.dark;
+
+  WaveColors get colors => switch (this) {
+        WaveSkin.ocean => WaveColors.ocean,
+        WaveSkin.night => WaveColors.dark,
+        WaveSkin.day => WaveColors.light,
+      };
+
+  WaveSkin get next => WaveSkin.values[(index + 1) % WaveSkin.values.length];
+}
+
 class WaveTheme {
   const WaveTheme._();
 
-  static ThemeData dark() => _build(Brightness.dark, WaveColors.dark);
-  static ThemeData light() => _build(Brightness.light, WaveColors.light);
+  static ThemeData forSkin(WaveSkin skin) =>
+      _build(skin.brightness, skin.colors);
 
   static ThemeData _build(Brightness brightness, WaveColors c) {
     // Body text is never smaller than 15sp and never lighter than

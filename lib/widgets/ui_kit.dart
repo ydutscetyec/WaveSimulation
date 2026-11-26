@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme/wave_theme.dart';
+import 'motion.dart';
 
 /// Standard screen shell.
 class LabScaffold extends StatelessWidget {
@@ -11,6 +12,7 @@ class LabScaffold extends StatelessWidget {
     this.subtitle,
     this.actions,
     this.padding = const EdgeInsets.fromLTRB(16, 4, 16, 32),
+    this.backdrop = false,
   });
 
   final String title;
@@ -18,6 +20,10 @@ class LabScaffold extends StatelessWidget {
   final Widget child;
   final List<Widget>? actions;
   final EdgeInsets padding;
+
+  /// Opt-in, and off by default. Screens whose job is measurement should not
+  /// have something moving behind the numbers.
+  final bool backdrop;
 
   @override
   Widget build(BuildContext context) {
@@ -43,12 +49,17 @@ class LabScaffold extends StatelessWidget {
         ),
         actions: actions,
       ),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: padding,
-          child: child,
-        ),
+      body: Stack(
+        children: [
+          if (backdrop) const Positioned.fill(child: OceanBackdrop()),
+          SafeArea(
+            top: false,
+            child: SingleChildScrollView(
+              padding: padding,
+              child: child,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -214,7 +225,8 @@ class BigButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = context.c;
-    return Material(
+    return PressableScale(
+      child: Material(
       color: primary ? fade(c.accent, 0.12) : c.surface,
       borderRadius: BorderRadius.circular(18),
       child: InkWell(
@@ -263,6 +275,7 @@ class BigButton extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -569,7 +582,7 @@ class ThemeToggle extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return IconButton(
-      tooltip: isDark ? 'Switch to light mode' : 'Switch to dark mode',
+      tooltip: 'Change theme',
       icon: Icon(isDark ? Icons.light_mode_outlined : Icons.dark_mode_outlined),
       onPressed: onTap,
     );

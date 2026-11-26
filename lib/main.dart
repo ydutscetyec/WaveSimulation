@@ -9,6 +9,7 @@ import 'screens/home_screen.dart';
 import 'screens/materials_screen.dart';
 import 'screens/simulation_screen.dart';
 import 'theme/wave_theme.dart';
+import 'widgets/motion.dart';
 
 void main() => runApp(const WaveLabApp());
 
@@ -37,9 +38,7 @@ class _WaveLabAppState extends State<WaveLabApp> {
         builder: (context, _) => MaterialApp(
           title: 'Wave Lab',
           debugShowCheckedModeBanner: false,
-          theme: WaveTheme.light(),
-          darkTheme: WaveTheme.dark(),
-          themeMode: _state.themeMode,
+          theme: WaveTheme.forSkin(_state.skin),
           builder: (context, child) {
             // Respect the system font size, but never enough to break a layout.
             final scaler = MediaQuery.of(context).textScaler.clamp(
@@ -52,14 +51,24 @@ class _WaveLabAppState extends State<WaveLabApp> {
             );
           },
           initialRoute: HomeScreen.route,
-          routes: {
-            HomeScreen.route: (_) => const HomeScreen(),
-            SimulationScreen.route: (_) => const SimulationScreen(),
-            MaterialsScreen.route: (_) => const MaterialsScreen(),
-            ExperimentsScreen.route: (_) => const ExperimentsScreen(),
-            ConceptsScreen.route: (_) => const ConceptsScreen(),
-            ChallengeScreen.route: (_) => const ChallengeScreen(),
-            AboutScreen.route: (_) => const AboutScreen(),
+          // onGenerateRoute rather than a routes map, so every screen gets
+          // the same fade-and-rise transition without touching call sites.
+          onGenerateRoute: (settings) {
+            final builders = <String, WidgetBuilder>{
+              HomeScreen.route: (_) => const HomeScreen(),
+              SimulationScreen.route: (_) => const SimulationScreen(),
+              MaterialsScreen.route: (_) => const MaterialsScreen(),
+              ExperimentsScreen.route: (_) => const ExperimentsScreen(),
+              ConceptsScreen.route: (_) => const ConceptsScreen(),
+              ChallengeScreen.route: (_) => const ChallengeScreen(),
+              AboutScreen.route: (_) => const AboutScreen(),
+            };
+            final build = builders[settings.name];
+            if (build == null) return null;
+            return wavePageRoute<void>(
+              Builder(builder: build),
+              settings: settings,
+            );
           },
         ),
       ),

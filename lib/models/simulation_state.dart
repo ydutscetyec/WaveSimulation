@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../services/wave_physics.dart';
+import '../theme/wave_theme.dart';
 import 'acoustic_material.dart';
 
 /// App state. Trimmed from v1: the badge system, the auto/manual speed toggle
@@ -18,14 +19,18 @@ class SimulationState extends ChangeNotifier {
   bool _playing = true;
   bool _showGraph = false;
   double _viewWidthM = 2.0;
-  ThemeMode _themeMode = ThemeMode.dark;
+  WaveSkin _skin = WaveSkin.ocean;
 
   double get frequency => _frequency;
   double get amplitude => _amplitude;
   AcousticMaterial get medium => _medium;
   bool get playing => _playing;
   bool get showGraph => _showGraph;
-  ThemeMode get themeMode => _themeMode;
+  WaveSkin get skin => _skin;
+
+  /// Kept so existing callers that only ask "is it dark?" keep working.
+  ThemeMode get themeMode =>
+      _skin == WaveSkin.day ? ThemeMode.light : ThemeMode.dark;
 
   /// lambda = v / f, always computed
   double get wavelengthM => WavePhysics.wavelength(_medium.speedMs, _frequency);
@@ -81,16 +86,15 @@ class SimulationState extends ChangeNotifier {
     notifyListeners();
   }
 
-  set themeMode(ThemeMode m) {
-    if (m == _themeMode) return;
-    _themeMode = m;
+  set skin(WaveSkin s) {
+    if (s == _skin) return;
+    _skin = s;
     notifyListeners();
   }
 
-  void toggleTheme() {
-    themeMode =
-        _themeMode == ThemeMode.dark ? ThemeMode.light : ThemeMode.dark;
-  }
+  /// Cycles Ocean -> Night -> Day. The app-bar button steps through them;
+  /// the home screen offers them as named choices.
+  void toggleTheme() => skin = _skin.next;
 
   void togglePlay() => playing = !_playing;
 
